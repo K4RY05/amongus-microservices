@@ -1,3 +1,10 @@
 fastapi
 uvicorn
 requests
+pydantic
+motor
+bcrypt
+PyJWT
+python-dotenv
+python-jose
+passlib[bcrypt]

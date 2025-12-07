@@ -2,42 +2,123 @@ version: "3.9"
 
 services:
 
+  # ============================
+  #      AUTH SERVICE
+  # ============================
   auth-service:
     build: ./auth-service
+    container_name: auth-service
     ports:
       - "8001:8000"
+    environment:
+      - MONGO_URI=mongodb://mongo_users:27017/authdb
+      - JWT_SECRET=supersecret
+    depends_on:
+      - mongo_users
+    networks:
+      - game-network
 
+  # DB usada por AUTH
+  mongo_users:
+    image: mongo
+    container_name: mongo_users
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_users_data:/data/db
+    networks:
+      - game-network
+
+  # ============================
+  #      LOBBY SERVICE
+  # ============================
   lobby-service:
     build: ./lobby-service
+    container_name: lobby-service
     ports:
       - "8002:8000"
+    networks:
+      - game-network
 
+  # ============================
+  #      ROLE SERVICE
+  # ============================
   role-service:
     build: ./role-service
+    container_name: role-service
     ports:
       - "8003:8000"
+    networks:
+      - game-network
 
+  # ============================
+  #      TASKS SERVICE
+  # ============================
   tasks-service:
     build: ./tasks-service
+    container_name: tasks-service
     ports:
       - "8004:8000"
+    networks:
+      - game-network
 
+  # ============================
+  #      GAME LOGIC SERVICE
+  # ============================
   game-logic-service:
     build: ./game-logic-service
+    container_name: game-logic-service
     ports:
       - "8005:8000"
+    networks:
+      - game-network
 
+  # ============================
+  #      CHAT SERVICE
+  # ============================
   chat-service:
     build: ./chat-service
+    container_name: chat-service
     ports:
       - "8006:8000"
+    networks:
+      - game-network
 
+  # ============================
+  #      RESULTS SERVICE
+  # ============================
   results-service:
     build: ./results-service
+    container_name: results-service
     ports:
       - "8007:8000"
+    networks:
+      - game-network
 
+  # ============================
+  #      API GATEWAY
+  # ============================
   gateway-api:
     build: ./gateway-api
+    container_name: gateway-api
     ports:
       - "8000:8000"
+    depends_on:
+      - auth-service
+      - lobby-service
+      - role-service
+      - tasks-service
+      - game-logic-service
+      - chat-service
+      - results-service
+    networks:
+      - game-network
+
+# Volúmenes para Mongo
+volumes:
+  mongo_users_data:
+
+# Red interna para los microservicios
+networks:
+  game-network:
+    driver: bridge
